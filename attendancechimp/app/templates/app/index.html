@@ -12,9 +12,17 @@
 <body>
 <div class="bio">
     <h1>AttendanceChimp</h1>
-    <p>Electronic class attendance tracking application.</p>
+    <p>AttendanceChimp is an electronic class attendance tool. Students check in
+       to each lecture by photographing a QR code shown in class.</p>
     <hr>
 
+    {% if username %}
+        <p>Logged in as <span class="username">{{ username }}</span></p>
+    {% else %}
+        <p>Not logged in.</p>
+    {% endif %}
+
+    <p>Current time (CST): {{ current_time }}</p>
 </div>
 </body>
 </html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up - AttendanceChimp</title>
+</head>
+<body style="text-align:center; font-family:Arial, sans-serif; margin:40px;">
+    <h1>Sign Up</h1>
+
+    <form action="/app/createUser" method="post">
+        {% csrf_token %}
+
+        <p>
+            <label for="user_name">Username:</label><br>
+            <input type="text" id="user_name" name="user_name" required>
+        </p>
+
+        <p>
+            <label for="email">Email:</label><br>
+            <input type="email" id="email" name="email" required>
+        </p>
+
+        <p>
+            <label for="password">Password:</label><br>
+            <input type="password" id="password" name="password" required>
+        </p>
+
+        <p>
+            I am a:<br>
+            <input type="radio" id="student" name="is_student" value="1" checked>
+            <label for="student">Student</label>
+            <input type="radio" id="instructor" name="is_student" value="0">
+            <label for="instructor">Instructor</label>
+        </p>
+
+        <p><input type="submit" value="Sign Up"></p>
+    </form>
+</body>
+</html>
