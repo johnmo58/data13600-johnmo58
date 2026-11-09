@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Course - AttendanceChimp</title>
+</head>
+<body style="text-align:center; font-family:Arial, sans-serif; margin:40px;">
+    <h1>Create a Course</h1>
+
+    <form action="/app/createCourse" method="post">
+        {% csrf_token %}
+
+        <p>
+            <label for="course-name">Course name:</label><br>
+            <input type="text" id="course-name" name="course-name" required>
+        </p>
+
+        <p>
+            <label for="start-time">Start time:</label><br>
+            <input type="time" id="start-time" name="start-time" required>
+        </p>
+
+        <p>
+            <label for="end-time">End time:</label><br>
+            <input type="time" id="end-time" name="end-time" required>
+        </p>
+
+        <p>
+            Meets on:<br>
+            <input type="checkbox" id="day-mon" name="day-mon"> <label for="day-mon">Mon</label>
+            <input type="checkbox" id="day-tue" name="day-tue"> <label for="day-tue">Tue</label>
+            <input type="checkbox" id="day-wed" name="day-wed"> <label for="day-wed">Wed</label>
+            <input type="checkbox" id="day-thu" name="day-thu"> <label for="day-thu">Thu</label>
+            <input type="checkbox" id="day-fri" name="day-fri"> <label for="day-fri">Fri</label>
+        </p>
+
+        <p><input type="submit" value="Create Course"></p>
+    </form>
+</body>
+</html>

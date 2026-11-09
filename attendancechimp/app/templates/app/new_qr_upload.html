@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload QR Code - AttendanceChimp</title>
+</head>
+<body style="text-align:center; font-family:Arial, sans-serif; margin:40px;">
+    <h1>Upload a QR Code Photo</h1>
+
+    <form action="/app/createQRCodeUpload" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <p>
+            <label for="imageUpload">Photo of the QR code:</label><br>
+            <input type="file" id="imageUpload" name="imageUpload" accept="image/*" required>
+        </p>
+
+        <p><input type="submit" value="Upload"></p>
+    </form>
+</body>
+</html>

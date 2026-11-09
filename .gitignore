@@ -1,0 +1,13 @@
+
+# Recreated by Django / the autograder; don't commit
+db.sqlite3
+__pycache__/
+*.pyc
+attendancechimp/app/migrations/*
+!attendancechimp/app/migrations/__init__.py
+
+# Uploaded files (created when testing uploads)
+qr_uploads/
+
+# macOS
+.DS_Store

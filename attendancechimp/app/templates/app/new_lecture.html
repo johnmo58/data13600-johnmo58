@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Lecture - AttendanceChimp</title>
+</head>
+<body style="text-align:center; font-family:Arial, sans-serif; margin:40px;">
+    <h1>Create a Lecture</h1>
+
+    <form action="/app/createLecture" method="post">
+        {% csrf_token %}
+
+        <p>
+            <label for="choice">Course:</label><br>
+            <select id="choice" name="choice" required>
+                {% for course in courses %}
+                    <option value="{{ course.name }}">{{ course.name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        {% if not courses %}
+            <p>No courses exist yet. Create one first at <a href="/app/new_course">/app/new_course</a>.</p>
+        {% endif %}
+
+        <p><input type="submit" value="Create Lecture"></p>
+    </form>
+</body>
+</html>
