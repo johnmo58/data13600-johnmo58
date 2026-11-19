@@ -19,7 +19,7 @@ import json
 import io
 
 from .models import (InstructorProfile, StudentProfile, Course, Lecture,
-                     QRCodeUpload)
+                     QRCodeUpload, getUploadsForCourse)
 
 CDT = zoneinfo.ZoneInfo("America/Chicago")
 
@@ -285,3 +285,34 @@ def dumpUploads(request):
 # ---------------------------------------------------------------------------
 # HW6  — getUploads
 # ---------------------------------------------------------------------------
+
+@require_GET
+def getUploads(request):
+    """Return the valid uploads for one course as a JSON list (instructors only).
+
+    Usage: GET /app/getUploads?course=DATA13600
+
+    "Valid" is decided by getUploadsForCourse in models.py: made on a day the
+    course meets, between its start and end time, in Chicago time.
+
+    Responses:
+      200 : JSON list like [{"username": "alice", "upload_time": "2024-11-05 10:30:00"}]
+            (an empty list if the course does not exist)
+      400 : {"error": "Missing course parameter"}
+      401 : not logged in as an instructor
+    """
+    if get_instructor(request) is None:
+        return HttpResponse("Only logged-in instructors can view uploads.", status=401)
+
+    course = request.GET.get("course", "").strip()
+    if not course:
+        return JsonResponse({"error": "Missing course parameter"}, status=400)
+
+    data = [
+        {
+            "username": upload.student.user.username,
+            "upload_time": timezone.localtime(upload.uploaded_at).strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        for upload in getUploadsForCourse(course)
+    ]
+    return JsonResponse(data, safe=False)
