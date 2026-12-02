@@ -19,13 +19,13 @@ import json
 import io
 
 from .models import (InstructorProfile, StudentProfile, Course, Lecture,
-                     QRCodeUpload, getUploadsForCourse)
+                     QRCodeUpload, getUploadsForCourse, decodeQR)
 
 CDT = zoneinfo.ZoneInfo("America/Chicago")
 
 
 # ---------------------------------------------------------------------------
-# Role helpers (used by the HW5 endpoints)
+# Role helpers (used by the HW5+ endpoints)
 # ---------------------------------------------------------------------------
 
 def get_instructor(request):
@@ -213,9 +213,14 @@ def createCourse(request):
 def createLecture(request):
     """Create a lecture, dated today, for the course named in 'choice'.
 
+    POST fields:
+      choice : the course name
+      qrdata : (optional) the lecture's QR identifier. If it is missing or
+               blank, a random 16-character identifier is generated.
+
     Responses:
-      200 : lecture created (it gets a random QR code automatically)
-      400 : no course with that name
+      200 : lecture created
+      400 : no course with that name, or another lecture already uses qrdata
       401 : not logged in as an instructor (nothing is saved)
     """
     if get_instructor(request) is None:
@@ -226,7 +231,17 @@ def createLecture(request):
     if course is None:
         return HttpResponseBadRequest(f"No course named '{choice}'.")
 
-    lecture = Lecture.objects.create(course=course, date=datetime.now(CDT).date())
+    qrdata = request.POST.get("qrdata", "").strip()
+    if qrdata:
+        # QR identifiers must be unique: reject a repeat instead of crashing.
+        if Lecture.objects.filter(qr_code=qrdata).exists():
+            return HttpResponseBadRequest(f"A lecture with QR identifier '{qrdata}' already exists.")
+        lecture = Lecture.objects.create(course=course, date=datetime.now(CDT).date(),
+                                         qr_code=qrdata)
+    else:
+        # The model's default (generate_qr_code) makes a random 16-character code.
+        lecture = Lecture.objects.create(course=course, date=datetime.now(CDT).date())
+
     return HttpResponse(
         f"Created lecture for {course.name} on {lecture.date} (QR code {lecture.qr_code}).",
         status=200)
@@ -235,13 +250,20 @@ def createLecture(request):
 @csrf_exempt
 @require_POST
 def createQRCodeUpload(request):
-    """Save a QR-code photo uploaded by the logged-in student.
+    """Save a QR-code photo uploaded by the logged-in student, and match it
+    to a lecture.
 
     POST file field: imageUpload. The student and the upload time come from
     the logged-in user and the current time.
 
+    The image's QR code is decoded with decodeQR. If its text matches a
+    lecture's QR identifier, the upload is linked to that lecture. Every
+    upload is stored, even invalid ones (for auditing), before responding.
+
     Responses:
-      200 : upload saved
+      200 : {"status": "ok"}  — QR code matched a lecture; upload linked to it
+      400 : {"error": "Invalid QR code"}  — no readable QR code, or it matches
+            no lecture; the upload is still stored, with no lecture link
       400 : no file was sent
       401 : not logged in as a student (nothing is saved)
     """
@@ -253,8 +275,23 @@ def createQRCodeUpload(request):
     if image is None:
         return HttpResponseBadRequest("No file found in field 'imageUpload'.")
 
-    QRCodeUpload.objects.create(student=student, image=image)
-    return HttpResponse(f"Upload saved for {request.user.username}.", status=200)
+    decoded = decodeQR(image)  # the QR code's text, or None
+    lecture = None
+    if decoded is not None:
+        lecture = Lecture.objects.filter(qr_code=decoded).first()
+
+    # Store the upload first, whether or not it is valid.
+    upload = QRCodeUpload.objects.create(
+        student=student,
+        lecture=lecture,
+        image=image,
+        decoded_code=decoded or "",
+    )
+
+    if lecture is None:
+        return JsonResponse({"error": "Invalid QR code"}, status=400)
+    return JsonResponse({"status": "ok", "lecture_id": lecture.id, "upload_id": upload.id},
+                        status=200)
 
 
 @require_GET
